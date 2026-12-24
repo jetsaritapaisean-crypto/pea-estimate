@@ -1,5 +1,7 @@
 import os
 from functools import wraps
+from datetime import date, datetime, timedelta, timezone
+
 from flask import Flask, request, jsonify
 from flask_cors import CORS
 from werkzeug.security import check_password_hash
@@ -7,19 +9,32 @@ import psycopg
 from psycopg.rows import dict_row
 from psycopg.types.json import Jsonb
 import jwt
-from datetime import datetime, timedelta, timezone
 
 app = Flask(__name__)
 CORS(app, resources={r"/api/*": {"origins": os.getenv("FRONTEND_ORIGIN", "*")}})
+
 DATABASE_URL = os.environ.get("DATABASE_URL")
 ADMIN_USERNAME = os.environ.get("ADMIN_USERNAME", "admin")
 ADMIN_PASSWORD_HASH = os.environ.get("ADMIN_PASSWORD_HASH")
 JWT_SECRET = os.environ.get("JWT_SECRET")
 
+
+def json_safe(value):
+    """Convert database values (including datetime) to JSON-safe values."""
+    if isinstance(value, (datetime, date)):
+        return value.isoformat()
+    if isinstance(value, dict):
+        return {key: json_safe(item) for key, item in value.items()}
+    if isinstance(value, (list, tuple)):
+        return [json_safe(item) for item in value]
+    return value
+
+
 def db():
     if not DATABASE_URL:
         raise RuntimeError("DATABASE_URL is not configured")
     return psycopg.connect(DATABASE_URL, row_factory=dict_row, connect_timeout=10)
+
 
 def init_db():
     with db() as conn:
@@ -46,16 +61,21 @@ def init_db():
         );
         """)
 
+
 def audit(conn, actor, action, object_type, object_id=None, before=None, after=None):
+    # JSONB adapter cannot serialize Python datetime objects; convert them first.
+    safe_before = json_safe(before) if before is not None else None
+    safe_after = json_safe(after) if after is not None else None
     conn.execute(
         """INSERT INTO audit_logs
         (actor, client_id, action, object_type, object_id, before_data, after_data)
         VALUES (%s,%s,%s,%s,%s,%s,%s)""",
         (actor, request.headers.get("X-Client-ID", "")[:100], action,
          object_type, str(object_id) if object_id is not None else None,
-         Jsonb(before) if before is not None else None,
-         Jsonb(after) if after is not None else None)
+         Jsonb(safe_before) if safe_before is not None else None,
+         Jsonb(safe_after) if safe_after is not None else None)
     )
+
 
 def admin_required(fn):
     @wraps(fn)
@@ -70,6 +90,7 @@ def admin_required(fn):
         return fn(*args, **kwargs)
     return wrapper
 
+
 @app.get("/api/health")
 def health():
     try:
@@ -78,6 +99,7 @@ def health():
         return jsonify(status="ok", database="connected")
     except Exception as exc:
         return jsonify(status="error", message=str(exc)), 503
+
 
 @app.post("/api/admin/login")
 def admin_login():
@@ -95,13 +117,15 @@ def admin_login():
     )
     return jsonify(token=token, expires_in=28800)
 
+
 @app.get("/api/projects")
 def list_projects():
     with db() as conn:
         rows = conn.execute(
             "SELECT id,name,description,version,created_at,updated_at FROM projects ORDER BY updated_at DESC"
         ).fetchall()
-    return jsonify(rows)
+    return jsonify(json_safe(rows))
+
 
 @app.post("/api/projects")
 def create_project():
@@ -115,7 +139,8 @@ def create_project():
             (name, str(body.get("description", "")), Jsonb(body.get("data", {})))
         ).fetchone()
         audit(conn, "anonymous", "create", "project", row["id"], after=row)
-    return jsonify(row), 201
+    return jsonify(json_safe(row)), 201
+
 
 @app.get("/api/projects/<int:project_id>")
 def get_project(project_id):
@@ -123,7 +148,8 @@ def get_project(project_id):
         row = conn.execute("SELECT * FROM projects WHERE id=%s", (project_id,)).fetchone()
     if not row:
         return jsonify(error="ไม่พบโครงการ"), 404
-    return jsonify(row)
+    return jsonify(json_safe(row))
+
 
 @app.put("/api/projects/<int:project_id>")
 def update_project(project_id):
@@ -134,7 +160,8 @@ def update_project(project_id):
             return jsonify(error="ไม่พบโครงการ"), 404
         expected = body.get("version")
         if expected is not None and int(expected) != old["version"]:
-            return jsonify(error="ข้อมูลถูกแก้ไขโดยผู้ใช้อื่น กรุณาโหลดใหม่", current_version=old["version"]), 409
+            return jsonify(error="ข้อมูลถูกแก้ไขโดยผู้ใช้อื่น กรุณาโหลดใหม่",
+                           current_version=old["version"]), 409
         row = conn.execute(
             """UPDATE projects SET name=%s, description=%s, data=%s,
             version=version+1, updated_at=now() WHERE id=%s RETURNING *""",
@@ -143,7 +170,8 @@ def update_project(project_id):
              Jsonb(body.get("data", old["data"])), project_id)
         ).fetchone()
         audit(conn, "anonymous", "update", "project", project_id, before=old, after=row)
-    return jsonify(row)
+    return jsonify(json_safe(row))
+
 
 @app.delete("/api/projects/<int:project_id>")
 def delete_project(project_id):
@@ -155,6 +183,7 @@ def delete_project(project_id):
         audit(conn, "anonymous", "delete", "project", project_id, before=old)
     return jsonify(status="deleted")
 
+
 @app.get("/api/admin/audit")
 @admin_required
 def admin_audit():
@@ -163,15 +192,18 @@ def admin_audit():
         rows = conn.execute(
             "SELECT * FROM audit_logs ORDER BY created_at DESC LIMIT %s", (limit,)
         ).fetchall()
-    return jsonify(rows)
+    return jsonify(json_safe(rows))
+
 
 @app.get("/")
 def index():
     return jsonify(service="PEA Estimate API", status="running")
 
+
 # Create the initial tables when the service starts (safe to run repeatedly).
 if DATABASE_URL:
     init_db()
+
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=int(os.getenv("PORT", "10000")))
