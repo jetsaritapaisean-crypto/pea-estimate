@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ระบบประมาณการไฟฟ้า</title>
+<style>
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  font-family: "Segoe UI", Tahoma, sans-serif;
+  background: #f1f5f9;
+  color: #1e293b;
+}
+.header {
+  background: #123b67;
+  color: white;
+  padding: 22px 7%;
+}
+.header h1 { margin: 0; font-size: 25px; }
+.header p { margin: 7px 0 0; color: #dbeafe; }
+.container {
+  min-height: 75vh;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  padding: 30px 16px;
+}
+.login {
+  background: white;
+  width: 100%;
+  max-width: 420px;
+  padding: 35px;
+  border-radius: 14px;
+  box-shadow: 0 8px 30px #0f172a12;
+}
+.logo {
+  width: 65px;
+  height: 65px;
+  border-radius: 50%;
+  background: #e0edff;
+  color: #174b80;
+  display: grid;
+  place-items: center;
+  font-size: 27px;
+  margin: 0 auto 15px;
+}
+h2 { text-align: center; margin: 8px 0; }
+.subtitle {
+  text-align: center;
+  color: #64748b;
+  font-size: 14px;
+  margin-bottom: 28px;
+}
+label { display: block; margin: 15px 0 7px; font-size: 14px; }
+input {
+  width: 100%;
+  padding: 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 7px;
+  font-size: 15px;
+}
+button {
+  width: 100%;
+  padding: 13px;
+  margin-top: 23px;
+  background: #174b80;
+  border: 0;
+  border-radius: 7px;
+  color: white;
+  font-size: 16px;
+  cursor: pointer;
+}
+button:hover { background: #123b67; }
+.note {
+  margin-top: 20px;
+  padding: 12px;
+  border-radius: 7px;
+  background: #eff6ff;
+  color: #31577d;
+  font-size: 12px;
+  text-align: center;
+}
+footer {
+  text-align: center;
+  color: #64748b;
+  padding: 20px;
+  font-size: 12px;
+}
+</style>
+</head>
+<body>
+<header class="header">
+  <h1>ระบบประมาณการไฟฟ้า</h1>
+  <p>Electricity Estimation System</p>
+</header>
+
+<main class="container">
+  <section class="login">
+    <div class="logo">⚡</div>
+    <h2>เข้าสู่ระบบ</h2>
+    <div class="subtitle">
+      กรุณาเข้าสู่ระบบเพื่อใช้งานโปรแกรม
+    </div>
+
+    <form id="loginForm">
+      <label for="username">ชื่อผู้ใช้งาน</label>
+      <input id="username" type="text"
+        placeholder="กรอกชื่อผู้ใช้งาน" autocomplete="username">
+
+      <label for="password">รหัสผ่าน</label>
+      <input id="password" type="password"
+        placeholder="กรอกรหัสผ่าน" autocomplete="current-password">
+
+      <button type="submit">เข้าสู่ระบบ</button>
+    </form>
+
+    <div class="note">
+      ระบบสำหรับผู้ใช้งานที่ได้รับอนุญาตจากผู้ดูแลระบบ
+    </div>
+  </section>
+</main>
+
+<footer>
+  ระบบประมาณการไฟฟ้าออนไลน์
+</footer>
+
+<script>
+document.getElementById("loginForm").addEventListener("submit",
+  function(event) {
+    event.preventDefault();
+    alert("ระบบกำลังอยู่ระหว่างพัฒนา ยังไม่สามารถเข้าสู่ระบบได้");
+  }
+);
+</script>
+</body>
+</html>
