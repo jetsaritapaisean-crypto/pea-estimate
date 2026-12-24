@@ -93,10 +93,11 @@ def load_material_catalog():
                               (item.get("description") or "").strip(),
                               (item.get("unit") or "").strip()))
         if batch:
-            conn.executemany(
-                "INSERT INTO materials(code,name,description,unit) VALUES (%s,%s,%s,%s) ON CONFLICT(code) DO NOTHING",
-                batch
-            )
+    with conn.cursor() as cur:
+        cur.executemany(
+            "INSERT INTO materials(code,name,description,unit) VALUES (%s,%s,%s,%s) ON CONFLICT(code) DO NOTHING",
+            batch
+        )
             app.logger.info("Imported %s material catalog rows", len(batch))
 
 
