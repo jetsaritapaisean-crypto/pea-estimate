@@ -46,7 +46,29 @@ let current=null, adminToken='', clientId=localStorage.getItem('pea_client_id');
 if(!clientId){clientId=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());localStorage.setItem('pea_client_id',clientId)}
 const headers={'Content-Type':'application/json','X-Client-ID':clientId};
 const money=n=>Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
-async function api(path,opts={}){const h={...headers,...(opts.headers||{})};const r=await fetch(API+path,{...opts,headers:h});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||d.message||`HTTP ${r.status}`);return d}
+async function api(path, opts = {}) {
+    const h = {
+        ...headers,
+        ...(opts.headers || {})
+    };
+
+    const r = await fetch(API + path, {
+        ...opts,
+        headers: h
+    });
+
+    let d = {};
+
+    try {
+        d = await r.json();
+    } catch {}
+
+    if (!r.ok) {
+        throw Error(d.error || d.message || `HTTP ${r.status}`);
+    }
+
+    return d;
+}
 function status(id,msg,ok=true){const e=document.getElementById(id);e.textContent=msg;e.className='status '+(ok?'ok':'err')}
 async function check(){try{await api('/health');document.getElementById('connection').textContent='เชื่อมต่อฐานข้อมูลแล้ว';document.getElementById('connection').className='status ok';loadProjects()}catch(e){document.getElementById('connection').textContent='เชื่อมต่อไม่ได้: '+e.message;document.getElementById('connection').className='status err'}}
 function show(id){['home','editor','admin'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id))}
