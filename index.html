@@ -25,7 +25,15 @@
   <div id="materialResults" style="margin-top:8px"></div>
   <div class="muted" style="margin-top:6px">เลือกวัสดุเพื่อเพิ่มลงโครงการ จากนั้นกรอกจำนวนและราคาต่อหน่วยเอง</div>
  </div>
+<div class="field" style="margin:16px 0">
+  <label>ข้อความก่อนตาราง (แสดงใน Excel)</label>
+  <textarea id="excelHeaderText" rows="3" placeholder="พิมพ์ข้อความที่ต้องการให้แสดงก่อนตารางใน Excel"></textarea>
+</div>
  <div class="tablewrap"><table><thead><tr><th>รหัสพัสดุ</th><th>รายการ</th><th>หน่วย</th><th class="num">จำนวน</th><th class="num">ราคาต่อหน่วย</th><th class="num">รวม</th><th></th></tr></thead><tbody id="lines"></tbody></table></div>
+ <div class="field" style="margin:16px 0">
+  <label>ข้อความหลังตาราง (แสดงใน Excel)</label>
+  <textarea id="excelFooterText" rows="3" placeholder="พิมพ์ข้อความที่ต้องการให้แสดงหลังตารางใน Excel"></textarea>
+</div>
  <div class="row" style="margin-top:18px"><div class="field"><label>ตัวคูณราคาประมาณการ</label><input id="factorEstimate" type="number" step="0.0001" value="1" oninput="renderTotals()"></div><div class="field"><label>ตัวคูณราคากลาง</label><input id="factorCentral" type="number" step="0.0001" value="1" oninput="renderTotals()"></div></div>
  <div class="totals" style="margin-top:18px"><div class="total"><span class="muted">ต้นทุนรวม</span><strong id="costTotal">0.00</strong></div><div class="total"><span class="muted">ราคาประมาณการ</span><strong id="estimateTotal">0.00</strong></div><div class="total"><span class="muted">ราคากลาง</span><strong id="centralTotal">0.00</strong></div></div>
  <div class="row" style="margin-top:18px">
@@ -82,7 +90,7 @@ function show(id){['home','editor','admin'].forEach(x=>document.getElementById(x
 async function loadProjects(){try{const rows=await api('/projects');const root=document.getElementById('projects');root.innerHTML='';if(!rows.length){root.innerHTML='<p class="muted">ยังไม่มีโครงการ กด “สร้างโครงการ” เพื่อเริ่มต้น</p>';return}rows.forEach(p=>{const el=document.createElement('div');el.className='project';const name=document.createElement('strong');name.textContent=p.name;const b=document.createElement('button');b.textContent='เปิดโครงการ';b.onclick=()=>openProject(p.id);el.append(name,b);root.append(el)})}catch(e){document.getElementById('projects').textContent='โหลดข้อมูลไม่สำเร็จ: '+e.message}}
 function newProject(){current={id:null,version:1,name:'',description:'',data:{lines:[],factorEstimate:1,factorCentral:1}};fillEditor();show('editor')}
 async function openProject(id){try{current=await api('/projects/'+id);if(!current.data||typeof current.data!=='object')current.data={};if(!Array.isArray(current.data.lines))current.data.lines=[];fillEditor();show('editor')}catch(e){alert(e.message)}}
-function fillEditor(){document.getElementById('projectTitle').textContent=current.id?'แก้ไขโครงการ #'+current.id:'สร้างโครงการใหม่';document.getElementById('pname').value=current.name||'';document.getElementById('pdesc').value=current.description||'';document.getElementById('factorEstimate').value=current.data.factorEstimate??1;document.getElementById('factorCentral').value=current.data.factorCentral??1;renderLines();renderTotals()}
+function fillEditor(){document.getElementById('projectTitle').textContent=current.id?'แก้ไขโครงการ #'+current.id:'สร้างโครงการใหม่';document.getElementById('pname').value=current.name||'';document.getElementById('pdesc').value=current.description||'';document.getElementById('factorEstimate').value=current.data.factorEstimate??1;document.getElementById('factorCentral').value=current.data.factorCentral??1;document.getElementById('excelHeaderText').value=current.data.excelHeaderText||'';document.getElementById('excelFooterText').value=current.data.excelFooterText||'';renderLines();renderTotals()}
 let materialSearchTimer=null;
 function addLine(){
  document.getElementById('materialSearch').classList.remove('hidden');
@@ -130,11 +138,12 @@ function selectMaterial(m){
 }
 function renderLines(){const body=document.getElementById('lines');body.innerHTML='';current.data.lines.forEach((line,i)=>{const tr=document.createElement('tr');[['code','text'],['name','text'],['unit','text'],['qty','number'],['price','number']].forEach(([key,type])=>{const td=document.createElement('td');const input=document.createElement('input');input.type=type;input.value=line[key]??'';if(type==='number')input.step='any';input.style.minWidth=type==='text'?'110px':'85px';input.oninput=()=>{line[key]=type==='number'?Number(input.value):input.value;renderTotals()};td.append(input);tr.append(td)});const total=document.createElement('td');total.className='num';total.textContent=money(Number(line.qty||0)*Number(line.price||0));tr.append(total);const del=document.createElement('td');const b=document.createElement('button');b.className='danger';b.textContent='ลบ';b.onclick=()=>{current.data.lines.splice(i,1);renderLines();renderTotals()};del.append(b);tr.append(del);body.append(tr)})}
 function renderTotals(){if(!current)return;const sum=current.data.lines.reduce((a,l)=>a+Number(l.qty||0)*Number(l.price||0),0);const fe=Number(document.getElementById('factorEstimate').value||0),fc=Number(document.getElementById('factorCentral').value||0);document.getElementById('costTotal').textContent=money(sum);document.getElementById('estimateTotal').textContent=money(sum*fe);document.getElementById('centralTotal').textContent=money(sum*fe*fc)}
-async function saveProject(){try{current.name=document.getElementById('pname').value.trim();current.description=document.getElementById('pdesc').value;current.data.factorEstimate=Number(document.getElementById('factorEstimate').value||0);current.data.factorCentral=Number(document.getElementById('factorCentral').value||0);if(!current.name)throw Error('กรุณากรอกชื่อโครงการ');let saved;if(current.id){saved=await api('/projects/'+current.id,{method:'PUT',body:JSON.stringify({name:current.name,description:current.description,data:current.data,version:current.version})})}else{saved=await api('/projects',{method:'POST',body:JSON.stringify({name:current.name,description:current.description,data:current.data})})}current=saved;status('saveStatus','บันทึกเรียบร้อย');document.getElementById('projectTitle').textContent='แก้ไขโครงการ #'+current.id;loadProjects()}catch(e){status('saveStatus',e.message,false);if(e.message.includes('แก้ไขโดยผู้ใช้อื่น'))alert(e.message)}}
+async function saveProject(){try{current.name=document.getElementById('pname').value.trim();current.description=document.getElementById('pdesc').value;current.data.factorEstimate=Number(document.getElementById('factorEstimate').value||0);current.data.factorCentral=Number(document.getElementById('factorCentral').value||0);current.data.excelHeaderText=document.getElementById('excelHeaderText').value;current.data.excelFooterText=document.getElementById('excelFooterText').value;if(!current.name)throw Error('กรุณากรอกชื่อโครงการ');let saved;if(current.id){saved=await api('/projects/'+current.id,{method:'PUT',body:JSON.stringify({name:current.name,description:current.description,data:current.data,version:current.version})})}else{saved=await api('/projects',{method:'POST',body:JSON.stringify({name:current.name,description:current.description,data:current.data})})}current=saved;status('saveStatus','บันทึกเรียบร้อย');document.getElementById('projectTitle').textContent='แก้ไขโครงการ #'+current.id;loadProjects()}catch(e){status('saveStatus',e.message,false);if(e.message.includes('แก้ไขโดยผู้ใช้อื่น'))alert(e.message)}}
 async function deleteProject(){if(!current?.id)return alert('โครงการนี้ยังไม่เคยบันทึก');if(!confirm('ยืนยันลบโครงการนี้?'))return;try{await api('/projects/'+current.id,{method:'DELETE'});backHome()}catch(e){alert(e.message)}}
 function backHome(){show('home');loadProjects()}
 function exportCsv(){if(!current)return;const rows=[['รหัสพัสดุ','รายการ','หน่วย','จำนวน','ราคาต่อหน่วย','รวม'],...current.data.lines.map(l=>[l.code,l.name,l.unit,l.qty,l.price,Number(l.qty||0)*Number(l.price||0)])];const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='ประมาณการ-'+(current.name||'โครงการ')+'.csv';a.click();URL.revokeObjectURL(a.href)}
  
+
 function exportExcel(){
     if(!current)return;
 
@@ -143,17 +152,40 @@ function exportExcel(){
         return;
     }
 
-    const rows = [
-        ['รหัสพัสดุ','รายการ','หน่วย','จำนวน','ราคาต่อหน่วย','รวม'],
-        ...current.data.lines.map(l => [
+    const headerText = document.getElementById('excelHeaderText').value || '';
+    const footerText = document.getElementById('excelFooterText').value || '';
+
+    const rows = [];
+
+    // ข้อความก่อนตาราง
+    if(headerText.trim()){
+        headerText.split(/\r?\n/).forEach(line => {
+            rows.push([line]);
+        });
+        rows.push([]);
+    }
+
+    // หัวตารางและรายการวัสดุ
+    rows.push(['รหัสพัสดุ','รายการ','หน่วย','จำนวน','ราคาต่อหน่วย','รวม']);
+
+    current.data.lines.forEach(l => {
+        rows.push([
             l.code,
             l.name,
             l.unit,
             Number(l.qty || 0),
             Number(l.price || 0),
             Number(l.qty || 0) * Number(l.price || 0)
-        ])
-    ];
+        ]);
+    });
+
+    // ข้อความหลังตาราง
+    if(footerText.trim()){
+        rows.push([]);
+        footerText.split(/\r?\n/).forEach(line => {
+            rows.push([line]);
+        });
+    }
 
     const ws = XLSX.utils.aoa_to_sheet(rows);
     const wb = XLSX.utils.book_new();
@@ -174,6 +206,7 @@ function exportExcel(){
         'ประมาณการ-' + (current.name || 'โครงการ') + '.xlsx'
     );
 }
+
 
 function showAdmin(){show('admin')}
 async function adminLogin(){try{const d=await api('/admin/login',{method:'POST',body:JSON.stringify({username:document.getElementById('adminUser').value,password:document.getElementById('adminPass').value})});adminToken=d.token;document.getElementById('adminLogin').classList.add('hidden');document.getElementById('auditPanel').classList.remove('hidden');loadAudit()}catch(e){status('adminStatus',e.message,false)}}
