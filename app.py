@@ -1,4 +1,5 @@
 import os
+import csv
 from functools import wraps
 from datetime import date, datetime, timedelta, timezone
 
@@ -59,7 +60,44 @@ def init_db():
             after_data JSONB,
             created_at TIMESTAMPTZ NOT NULL DEFAULT now()
         );
+        CREATE TABLE IF NOT EXISTS materials (
+            code TEXT PRIMARY KEY,
+            name TEXT NOT NULL DEFAULT '',
+            description TEXT NOT NULL DEFAULT '',
+            unit TEXT NOT NULL DEFAULT ''
+        );
+        CREATE INDEX IF NOT EXISTS materials_name_idx ON materials (name);
         """)
+    load_material_catalog()
+
+
+def load_material_catalog():
+    """Load the bundled catalog once; never touches project or audit data."""
+    catalog_path = os.path.join(os.path.dirname(__file__), "materials.csv")
+    if not os.path.exists(catalog_path):
+        app.logger.warning("materials.csv not found; catalog import skipped")
+        return
+    with db() as conn:
+        count = conn.execute("SELECT COUNT(*) AS n FROM materials").fetchone()["n"]
+        if count:
+            app.logger.info("Material catalog already contains %s rows; skipping import", count)
+            return
+        batch = []
+        with open(catalog_path, "r", encoding="utf-8-sig", newline="") as f:
+            reader = csv.DictReader(f)
+            for item in reader:
+                code = (item.get("code") or "").strip()
+                if not code:
+                    continue
+                batch.append((code, (item.get("name") or "").strip(),
+                              (item.get("description") or "").strip(),
+                              (item.get("unit") or "").strip()))
+        if batch:
+            conn.executemany(
+                "INSERT INTO materials(code,name,description,unit) VALUES (%s,%s,%s,%s) ON CONFLICT(code) DO NOTHING",
+                batch
+            )
+            app.logger.info("Imported %s material catalog rows", len(batch))
 
 
 def audit(conn, actor, action, object_type, object_id=None, before=None, after=None):
@@ -116,6 +154,26 @@ def admin_login():
         JWT_SECRET, algorithm="HS256"
     )
     return jsonify(token=token, expires_in=28800)
+
+
+@app.get("/api/materials")
+def search_materials():
+    q = str(request.args.get("q", "")).strip()[:100]
+    if not q:
+        return jsonify(error="กรุณาพิมพ์รหัสพัสดุหรือชื่อวัสดุ"), 400
+    limit = min(max(int(request.args.get("limit", 30)), 1), 50)
+    pattern = "%" + q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+    prefix = q.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
+    with db() as conn:
+        rows = conn.execute(
+            """SELECT code,name,description,unit FROM materials
+            WHERE code ILIKE %s OR name ILIKE %s OR description ILIKE %s
+            ORDER BY CASE WHEN code=%s THEN 0 WHEN code ILIKE %s THEN 1 ELSE 2 END,
+                     code
+            LIMIT %s""",
+            (pattern, pattern, pattern, q, prefix, limit)
+        ).fetchall()
+    return jsonify(json_safe(rows))
 
 
 @app.get("/api/projects")
