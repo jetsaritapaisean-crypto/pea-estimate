@@ -82,6 +82,7 @@ def load_material_catalog():
         if count:
             app.logger.info("Material catalog already contains %s rows; skipping import", count)
             return
+        
         batch = []
         with open(catalog_path, "r", encoding="utf-8-sig", newline="") as f:
             reader = csv.DictReader(f)
@@ -89,15 +90,20 @@ def load_material_catalog():
                 code = (item.get("code") or "").strip()
                 if not code:
                     continue
-                batch.append((code, (item.get("name") or "").strip(),
-                              (item.get("description") or "").strip(),
-                              (item.get("unit") or "").strip()))
+                batch.append((
+                    code,
+                    (item.get("name") or "").strip(),
+                    (item.get("description") or "").strip(),
+                    (item.get("unit") or "").strip()
+                ))
+
         if batch:
-    with conn.cursor() as cur:
-        cur.executemany(
-            "INSERT INTO materials(code,name,description,unit) VALUES (%s,%s,%s,%s) ON CONFLICT(code) DO NOTHING",
-            batch
-        )
+            with conn.cursor() as cur:
+                cur.executemany(
+                    "INSERT INTO materials(code,name,description,unit) VALUES (%s,%s,%s,%s) ON CONFLICT(code) DO NOTHING",
+                    batch
+                )
+
             app.logger.info("Imported %s material catalog rows", len(batch))
 
 
