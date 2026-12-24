@@ -1,138 +1,63 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="th">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>ระบบประมาณการไฟฟ้า</title>
 <style>
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: "Segoe UI", Tahoma, sans-serif;
-  background: #f1f5f9;
-  color: #1e293b;
-}
-.header {
-  background: #123b67;
-  color: white;
-  padding: 22px 7%;
-}
-.header h1 { margin: 0; font-size: 25px; }
-.header p { margin: 7px 0 0; color: #dbeafe; }
-.container {
-  min-height: 75vh;
-  display: flex;
-  justify-content: center;
-  align-items: center;
-  padding: 30px 16px;
-}
-.login {
-  background: white;
-  width: 100%;
-  max-width: 420px;
-  padding: 35px;
-  border-radius: 14px;
-  box-shadow: 0 8px 30px #0f172a12;
-}
-.logo {
-  width: 65px;
-  height: 65px;
-  border-radius: 50%;
-  background: #e0edff;
-  color: #174b80;
-  display: grid;
-  place-items: center;
-  font-size: 27px;
-  margin: 0 auto 15px;
-}
-h2 { text-align: center; margin: 8px 0; }
-.subtitle {
-  text-align: center;
-  color: #64748b;
-  font-size: 14px;
-  margin-bottom: 28px;
-}
-label { display: block; margin: 15px 0 7px; font-size: 14px; }
-input {
-  width: 100%;
-  padding: 13px;
-  border: 1px solid #cbd5e1;
-  border-radius: 7px;
-  font-size: 15px;
-}
-button {
-  width: 100%;
-  padding: 13px;
-  margin-top: 23px;
-  background: #174b80;
-  border: 0;
-  border-radius: 7px;
-  color: white;
-  font-size: 16px;
-  cursor: pointer;
-}
-button:hover { background: #123b67; }
-.note {
-  margin-top: 20px;
-  padding: 12px;
-  border-radius: 7px;
-  background: #eff6ff;
-  color: #31577d;
-  font-size: 12px;
-  text-align: center;
-}
-footer {
-  text-align: center;
-  color: #64748b;
-  padding: 20px;
-  font-size: 12px;
-}
+:root{font-family:Tahoma,Arial,sans-serif;color:#172033;background:#f4f6fa}*{box-sizing:border-box}body{margin:0}header{background:#123d68;color:#fff;padding:18px 24px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}header h1{font-size:20px;margin:0}main{max-width:1200px;margin:22px auto;padding:0 16px}.panel{background:white;border:1px solid #dce3ed;border-radius:12px;padding:18px;margin-bottom:16px;box-shadow:0 2px 8px #1720330a}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.split{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}button{border:0;border-radius:8px;padding:10px 14px;background:#1769aa;color:#fff;cursor:pointer;font-weight:600}button.secondary{background:#e8eef5;color:#203247}button.danger{background:#b42318}button:disabled{opacity:.5;cursor:not-allowed}input,textarea{border:1px solid #cbd5e1;border-radius:7px;padding:10px;font:inherit;min-width:0}input{width:100%}label{font-size:13px;color:#526174;display:block;margin-bottom:5px}.field{min-width:150px;flex:1}table{width:100%;border-collapse:collapse;min-width:760px}th,td{padding:9px;border-bottom:1px solid #e6ebf1;text-align:left}th{background:#f5f8fb;font-size:13px}.tablewrap{overflow:auto}.num{text-align:right}.muted{color:#66758a;font-size:13px}.status{font-size:13px;margin-left:8px}.ok{color:#087443}.err{color:#b42318}.hidden{display:none}.project{padding:12px;border:1px solid #e0e6ef;border-radius:8px;margin-top:8px;display:flex;justify-content:space-between;align-items:center;gap:10px}.project button{white-space:nowrap}.totals{display:flex;gap:24px;flex-wrap:wrap}.total strong{display:block;font-size:20px;margin-top:4px}.right{margin-left:auto}@media(max-width:650px){header{padding:14px}main{margin:12px auto}.panel{padding:13px}}
 </style>
 </head>
 <body>
-<header class="header">
-  <h1>ระบบประมาณการไฟฟ้า</h1>
-  <p>Electricity Estimation System</p>
-</header>
-
-<main class="container">
-  <section class="login">
-    <div class="logo">⚡</div>
-    <h2>เข้าสู่ระบบ</h2>
-    <div class="subtitle">
-      กรุณาเข้าสู่ระบบเพื่อใช้งานโปรแกรม
-    </div>
-
-    <form id="loginForm">
-      <label for="username">ชื่อผู้ใช้งาน</label>
-      <input id="username" type="text"
-        placeholder="กรอกชื่อผู้ใช้งาน" autocomplete="username">
-
-      <label for="password">รหัสผ่าน</label>
-      <input id="password" type="password"
-        placeholder="กรอกรหัสผ่าน" autocomplete="current-password">
-
-      <button type="submit">เข้าสู่ระบบ</button>
-    </form>
-
-    <div class="note">
-      ระบบสำหรับผู้ใช้งานที่ได้รับอนุญาตจากผู้ดูแลระบบ
-    </div>
-  </section>
+<header><h1>ระบบประมาณการไฟฟ้า</h1><div class="row"><span id="connection" class="status">กำลังเชื่อมต่อ...</span><button class="secondary" onclick="showAdmin()">Admin</button></div></header>
+<main>
+<section id="home" class="panel">
+ <div class="split"><div><h2 style="margin:0 0 5px">โครงการประมาณการ</h2><div class="muted">ผู้ใช้งานทั่วไปเข้าใช้งานได้โดยไม่ต้อง Login</div></div><button onclick="newProject()">+ สร้างโครงการ</button></div>
+ <div id="projects"><p class="muted">กำลังโหลดรายการ...</p></div>
+</section>
+<section id="editor" class="panel hidden">
+ <div class="split"><h2 id="projectTitle" style="margin:0">โครงการ</h2><div class="row"><button class="secondary" onclick="backHome()">กลับหน้ารายการ</button><button onclick="saveProject()">บันทึก</button></div></div>
+ <div class="row" style="margin:16px 0"><div class="field"><label>ชื่อโครงการ</label><input id="pname"></div><div class="field"><label>รายละเอียด</label><input id="pdesc"></div></div>
+ <div class="split"><h3>รายการวัสดุและค่าแรง</h3><button onclick="addLine()">+ เพิ่มรายการ</button></div>
+ <div class="tablewrap"><table><thead><tr><th>รหัสพัสดุ</th><th>รายการ</th><th>หน่วย</th><th class="num">จำนวน</th><th class="num">ราคาต่อหน่วย</th><th class="num">รวม</th><th></th></tr></thead><tbody id="lines"></tbody></table></div>
+ <div class="row" style="margin-top:18px"><div class="field"><label>ตัวคูณราคาประมาณการ</label><input id="factorEstimate" type="number" step="0.0001" value="1" oninput="renderTotals()"></div><div class="field"><label>ตัวคูณราคากลาง</label><input id="factorCentral" type="number" step="0.0001" value="1" oninput="renderTotals()"></div></div>
+ <div class="totals" style="margin-top:18px"><div class="total"><span class="muted">ต้นทุนรวม</span><strong id="costTotal">0.00</strong></div><div class="total"><span class="muted">ราคาประมาณการ</span><strong id="estimateTotal">0.00</strong></div><div class="total"><span class="muted">ราคากลาง</span><strong id="centralTotal">0.00</strong></div></div>
+ <div class="row" style="margin-top:18px"><button onclick="saveProject()">บันทึกโครงการ</button><button class="secondary" onclick="exportCsv()">ส่งออก CSV</button><button class="danger right" onclick="deleteProject()">ลบโครงการ</button><span id="saveStatus" class="status"></span></div>
+ <p class="muted">หมายเหตุ: ตัวคูณเริ่มต้นเป็น 1.00 เพื่อไม่กำหนดสูตรราคาแทนผู้ใช้ สามารถแก้ไขได้ตามหลักเกณฑ์ของโครงการ</p>
+</section>
+<section id="admin" class="panel hidden">
+ <div class="split"><h2 style="margin:0">ผู้ดูแลระบบ</h2><button class="secondary" onclick="backHome()">กลับหน้าหลัก</button></div>
+ <div id="adminLogin" style="max-width:440px;margin-top:16px">
+  <div class="field"><label>ชื่อผู้ใช้ Admin</label><input id="adminUser" value="admin"></div>
+  <div class="field" style="margin-top:10px"><label>รหัสผ่าน</label><input id="adminPass" type="password"></div>
+  <button style="margin-top:12px" onclick="adminLogin()">เข้าสู่ระบบ</button><span id="adminStatus" class="status"></span>
+ </div>
+ <div id="auditPanel" class="hidden"><div class="split"><h3>ประวัติการแก้ไข</h3><button class="secondary" onclick="loadAudit()">รีเฟรช</button></div><div id="auditRows" class="tablewrap"></div></div>
+</section>
 </main>
-
-<footer>
-  ระบบประมาณการไฟฟ้าออนไลน์
-</footer>
-
 <script>
-document.getElementById("loginForm").addEventListener("submit",
-  function(event) {
-    event.preventDefault();
-    alert("ระบบกำลังอยู่ระหว่างพัฒนา ยังไม่สามารถเข้าสู่ระบบได้");
-  }
-);
+const API='https://pea-estimate.onrender.com/api';
+let current=null, adminToken='', clientId=localStorage.getItem('pea_client_id');
+if(!clientId){clientId=(crypto.randomUUID?crypto.randomUUID():String(Date.now())+Math.random());localStorage.setItem('pea_client_id',clientId)}
+const headers={'Content-Type':'application/json','X-Client-ID':clientId};
+const money=n=>Number(n||0).toLocaleString('th-TH',{minimumFractionDigits:2,maximumFractionDigits:2});
+async function api(path,opts={}){const h={...headers,...(opts.headers||{})};const r=await fetch(API+path,{...opts,headers:h});let d={};try{d=await r.json()}catch{}if(!r.ok)throw Error(d.error||d.message||`HTTP ${r.status}`);return d}
+function status(id,msg,ok=true){const e=document.getElementById(id);e.textContent=msg;e.className='status '+(ok?'ok':'err')}
+async function check(){try{await api('/health');document.getElementById('connection').textContent='เชื่อมต่อฐานข้อมูลแล้ว';document.getElementById('connection').className='status ok';loadProjects()}catch(e){document.getElementById('connection').textContent='เชื่อมต่อไม่ได้: '+e.message;document.getElementById('connection').className='status err'}}
+function show(id){['home','editor','admin'].forEach(x=>document.getElementById(x).classList.toggle('hidden',x!==id))}
+async function loadProjects(){try{const rows=await api('/projects');const root=document.getElementById('projects');root.innerHTML='';if(!rows.length){root.innerHTML='<p class="muted">ยังไม่มีโครงการ กด “สร้างโครงการ” เพื่อเริ่มต้น</p>';return}rows.forEach(p=>{const el=document.createElement('div');el.className='project';const name=document.createElement('strong');name.textContent=p.name;const b=document.createElement('button');b.textContent='เปิดโครงการ';b.onclick=()=>openProject(p.id);el.append(name,b);root.append(el)})}catch(e){document.getElementById('projects').textContent='โหลดข้อมูลไม่สำเร็จ: '+e.message}}
+function newProject(){current={id:null,version:1,name:'',description:'',data:{lines:[],factorEstimate:1,factorCentral:1}};fillEditor();show('editor')}
+async function openProject(id){try{current=await api('/projects/'+id);if(!current.data||typeof current.data!=='object')current.data={};if(!Array.isArray(current.data.lines))current.data.lines=[];fillEditor();show('editor')}catch(e){alert(e.message)}}
+function fillEditor(){document.getElementById('projectTitle').textContent=current.id?'แก้ไขโครงการ #'+current.id:'สร้างโครงการใหม่';document.getElementById('pname').value=current.name||'';document.getElementById('pdesc').value=current.description||'';document.getElementById('factorEstimate').value=current.data.factorEstimate??1;document.getElementById('factorCentral').value=current.data.factorCentral??1;renderLines();renderTotals()}
+function addLine(){current.data.lines.push({code:'',name:'',unit:'',qty:1,price:0});renderLines()}
+function renderLines(){const body=document.getElementById('lines');body.innerHTML='';current.data.lines.forEach((line,i)=>{const tr=document.createElement('tr');[['code','text'],['name','text'],['unit','text'],['qty','number'],['price','number']].forEach(([key,type])=>{const td=document.createElement('td');const input=document.createElement('input');input.type=type;input.value=line[key]??'';if(type==='number')input.step='any';input.style.minWidth=type==='text'?'110px':'85px';input.oninput=()=>{line[key]=type==='number'?Number(input.value):input.value;renderTotals()};td.append(input);tr.append(td)});const total=document.createElement('td');total.className='num';total.textContent=money(Number(line.qty||0)*Number(line.price||0));tr.append(total);const del=document.createElement('td');const b=document.createElement('button');b.className='danger';b.textContent='ลบ';b.onclick=()=>{current.data.lines.splice(i,1);renderLines();renderTotals()};del.append(b);tr.append(del);body.append(tr)})}
+function renderTotals(){if(!current)return;const sum=current.data.lines.reduce((a,l)=>a+Number(l.qty||0)*Number(l.price||0),0);const fe=Number(document.getElementById('factorEstimate').value||0),fc=Number(document.getElementById('factorCentral').value||0);document.getElementById('costTotal').textContent=money(sum);document.getElementById('estimateTotal').textContent=money(sum*fe);document.getElementById('centralTotal').textContent=money(sum*fe*fc)}
+async function saveProject(){try{current.name=document.getElementById('pname').value.trim();current.description=document.getElementById('pdesc').value;current.data.factorEstimate=Number(document.getElementById('factorEstimate').value||0);current.data.factorCentral=Number(document.getElementById('factorCentral').value||0);if(!current.name)throw Error('กรุณากรอกชื่อโครงการ');let saved;if(current.id){saved=await api('/projects/'+current.id,{method:'PUT',body:JSON.stringify({name:current.name,description:current.description,data:current.data,version:current.version})})}else{saved=await api('/projects',{method:'POST',body:JSON.stringify({name:current.name,description:current.description,data:current.data})})}current=saved;status('saveStatus','บันทึกเรียบร้อย');document.getElementById('projectTitle').textContent='แก้ไขโครงการ #'+current.id;loadProjects()}catch(e){status('saveStatus',e.message,false);if(e.message.includes('แก้ไขโดยผู้ใช้อื่น'))alert(e.message)}}
+async function deleteProject(){if(!current?.id)return alert('โครงการนี้ยังไม่เคยบันทึก');if(!confirm('ยืนยันลบโครงการนี้?'))return;try{await api('/projects/'+current.id,{method:'DELETE'});backHome()}catch(e){alert(e.message)}}
+function backHome(){show('home');loadProjects()}
+function exportCsv(){if(!current)return;const rows=[['รหัสพัสดุ','รายการ','หน่วย','จำนวน','ราคาต่อหน่วย','รวม'],...current.data.lines.map(l=>[l.code,l.name,l.unit,l.qty,l.price,Number(l.qty||0)*Number(l.price||0)])];const csv='\ufeff'+rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(',')).join('\r\n');const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv;charset=utf-8'}));a.download='ประมาณการ-'+(current.name||'โครงการ')+'.csv';a.click();URL.revokeObjectURL(a.href)}
+function showAdmin(){show('admin')}
+async function adminLogin(){try{const d=await api('/admin/login',{method:'POST',body:JSON.stringify({username:document.getElementById('adminUser').value,password:document.getElementById('adminPass').value})});adminToken=d.token;document.getElementById('adminLogin').classList.add('hidden');document.getElementById('auditPanel').classList.remove('hidden');loadAudit()}catch(e){status('adminStatus',e.message,false)}}
+async function loadAudit(){try{const rows=await api('/admin/audit?limit=200',{headers:{Authorization:'Bearer '+adminToken}});const wrap=document.getElementById('auditRows');if(!rows.length){wrap.textContent='ยังไม่มีประวัติ';return}const t=document.createElement('table');t.innerHTML='<thead><tr><th>วันเวลา</th><th>การกระทำ</th><th>ประเภท</th><th>รหัส</th><th>Client ID</th></tr></thead>';const tb=document.createElement('tbody');rows.forEach(r=>{const tr=document.createElement('tr');[new Date(r.created_at).toLocaleString('th-TH'),r.action,r.object_type,r.object_id,r.client_id].forEach(v=>{const td=document.createElement('td');td.textContent=v??'';tr.append(td)});tb.append(tr)});t.append(tb);wrap.innerHTML='';wrap.append(t)}catch(e){alert(e.message)}}
+check();
 </script>
-</body>
-</html>
+</body></html>
